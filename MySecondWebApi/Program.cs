@@ -1,12 +1,28 @@
 using MySecondWebApi.Services.Implementations;
 using MySecondWebApi.Services.Interfaces;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+//ASP .Net core loggin setup
+//builder.Logging.ClearProviders();
+//builder.Logging.AddConsole();
+
+
+//create a serilog logger
+
+Log.Logger = new LoggerConfiguration()
+                .WriteTo.Console()
+                .WriteTo.File("logs/myApp.txt", rollingInterval: RollingInterval.Day)
+                .CreateLogger();
+builder.Host.UseSerilog();
+
 
 // Add services to the container.
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
+
 
 //Register the service as singleton to use same service across application lifecycle
 builder.Services.AddSingleton<IServiceCreationLog, ServiceCreationLog>();
@@ -52,7 +68,7 @@ app.Use(async (context, next) =>
 //add exception handler middleware
 app.UseExceptionHandler();
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 
 app.MapControllers();
 app.Run();
