@@ -1,0 +1,58 @@
+using MySecondWebApi.Services.Implementations;
+using MySecondWebApi.Services.Interfaces;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddOpenApi();
+builder.Services.AddControllers();
+builder.Services.AddSwaggerGen();
+
+//Register the service as singleton to use same service across application lifecycle
+builder.Services.AddSingleton<IServiceCreationLog, ServiceCreationLog>();
+
+//Register the service as Scoped to use same service across one http request lifecycle
+//builder.Services.AddScoped<IServiceCreationLog, ServiceCreationLog>();
+
+//Register the service as Transient to create a service instance everytime an object is created
+//builder.Services.AddTransient<IServiceCreationLog, ServiceCreationLog>();
+
+//add global exception handler
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();//just incase globalexceptionHandler fails
+
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
+}
+
+//add two middlewares here and check service IDs to verify the scope of dependency injection as below: 
+//Singleton: same everywhere for all requests till app is up and running (restarts)
+//Scoped: same across one request cycle
+//Transient: new everytime object is used
+app.Use(async (context, next) =>
+{
+    var myService = context.RequestServices.GetRequiredService<IServiceCreationLog>();
+    myService.LogCreation("Middleware 1:");
+    await next();
+});
+
+app.Use(async (context, next) =>
+{
+    var myService = context.RequestServices.GetRequiredService<IServiceCreationLog>();
+    myService.LogCreation("Middleware 2:");
+    await next();
+});
+
+//add exception handler middleware
+app.UseExceptionHandler();
+
+app.UseHttpsRedirection();
+
+app.MapControllers();
+app.Run();

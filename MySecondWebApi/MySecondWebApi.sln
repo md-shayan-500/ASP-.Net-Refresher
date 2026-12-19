@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MySecondWebApi", "MySecondWebApi.csproj", "{877D2ECD-9294-FB3D-8DCB-2AB251C64D3B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{877D2ECD-9294-FB3D-8DCB-2AB251C64D3B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{877D2ECD-9294-FB3D-8DCB-2AB251C64D3B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{877D2ECD-9294-FB3D-8DCB-2AB251C64D3B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{877D2ECD-9294-FB3D-8DCB-2AB251C64D3B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0D88EE2D-C8AB-43CF-9729-7E0B010565F0}
+	EndGlobalSection
+EndGlobal
