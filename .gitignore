@@ -1,0 +1,54 @@
+## Build & Runtime Artifacts
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+publish/
+
+## Visual Studio & VS Code
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## JetBrains Rider (if ever used)
+.idea/
+
+## User Secrets & Local Environment Settings
+appsettings.Development.json
+appsettings.Local.json
+*.env
+.env.*
+
+## NuGet & Package Restore
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## Test Results & Coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+
+## api testing Files
+*.http
+
+## macOS System Files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*

@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Xml.Serialization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using MySecondWebApi.Models;
 using MySecondWebApi.Services.Interfaces;             //java equivalen of import statement.
@@ -10,20 +13,43 @@ public class ProductController : ControllerBase
 {
     private static List<Product> products = new List<Product>();
 
-
-    //Get: Retrieve all products
+    
+    //Get: Retrieve all products in json format
     [HttpGet]
-    public ActionResult<List<Product>> GetAll(IServiceCreationLog myService) {
+    public ActionResult<List<Product>> GetAll(IServiceCreationLog myService)
+    {
         myService.LogCreation("Get All Products");
-        return products;
+        return products;    //default is JSON object in response
+    }
+    
+
+
+    //Get: Retrieve all products in XML using ContentHttpResult response type
+    [HttpGet("xml")]
+    public ContentHttpResult GetAllProducts(IServiceCreationLog myService)
+    {
+        myService.LogCreation("Get All Products");
+        //return products;    //default is JSON object in response
+        //use XML serialization option to return an XML response
+        var xmlSerializer = new XmlSerializer(typeof(List<Product>));
+        var stringWriter = new StringWriter();
+        xmlSerializer.Serialize(stringWriter, products);
+        var xmlOutput = stringWriter.ToString();
+
+        return TypedResults.Text(xmlOutput, "application/xml");
     }
 
-    //GET by ID: retrieve single product
+    //GET by ID: retrieve single product and using custom json option like snakecase
     [HttpGet("{id}")]
     public ActionResult<Product> GetById(int id, IServiceCreationLog myService)
     {
         myService.LogCreation("Get Product By Id");
-        var product = products.FirstOrDefault(p => p.Id == id);
+
+        var options = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseUpper
+        };
+        var product = JsonSerializer.Serialize(products.FirstOrDefault(p => p.Id == id),options);
         return product != null ? Ok(product) : NotFound();
     }
 

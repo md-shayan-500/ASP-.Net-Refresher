@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MySecondWebApi.Services.Implementations;
 using MySecondWebApi.Services.Interfaces;
 using Serilog;
@@ -20,9 +21,16 @@ builder.Host.UseSerilog();
 
 // Add services to the container.
 builder.Services.AddOpenApi();
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddXmlSerializerFormatters();;
 builder.Services.AddSwaggerGen();
 
+//add json serialization policies e.g. can configure PropertyNamingPolicy that will be applied app wide
+//it will be applied to minimal methods that return TypedResult not method that return ActionResult
+//individual conf at deeper level will be prioritise over this conf.
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.KebabCaseUpper;
+});
 
 //Register the service as singleton to use same service across application lifecycle
 builder.Services.AddSingleton<IServiceCreationLog, ServiceCreationLog>();
