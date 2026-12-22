@@ -44,6 +44,9 @@ artifacts/
 *.coverage
 *.coveragexml
 
+## api testing Files
+*.http
+
 ## macOS System Files
 .DS_Store
 .AppleDouble

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MySecondWebApi.Middlewares;
 using MySecondWebApi.Services.Implementations;
 using MySecondWebApi.Services.Interfaces;
 using Serilog;
@@ -21,8 +22,9 @@ builder.Host.UseSerilog();
 
 // Add services to the container.
 builder.Services.AddOpenApi();
-builder.Services.AddControllers().AddXmlSerializerFormatters();;
+builder.Services.AddControllers().AddXmlSerializerFormatters(); ;
 builder.Services.AddSwaggerGen();
+builder.Services.AddHttpLogging((o) => { });
 
 //add json serialization policies e.g. can configure PropertyNamingPolicy that will be applied app wide
 //it will be applied to minimal methods that return TypedResult not method that return ActionResult
@@ -55,10 +57,36 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
-//add two middlewares here and check service IDs to verify the scope of dependency injection as below: 
+//add middlewares here and check service IDs to verify the scope of dependency injection as below: 
 //Singleton: same everywhere for all requests till app is up and running (restarts)
 //Scoped: same across one request cycle
 //Transient: new everytime object is used
+
+//register custome request timing middleware
+app.UseMiddleware<RequestTimingMiddleware>();
+
+//http logging middleware
+app.UseHttpLogging();
+
+//conditional middleware e.g. apply on methods other than GET. Also note both next() and next.Invoke() does the same thing.
+app.UseWhen(
+    context => context.Request.Method != "GET",
+    appBuilder => appBuilder.Use(async (context, next) =>
+    {
+        var extractedApiKey = context.Request.Headers["X-API-Key"];
+        if (extractedApiKey == "thisIsAPIKey")
+        {
+            await next.Invoke();
+        }
+        else
+        {
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync("Invalid API key!");
+        }
+    })
+);
+
+//middleware that uses a service, we can have some middleware logic that can be executed before delegating the request
 app.Use(async (context, next) =>
 {
     var myService = context.RequestServices.GetRequiredService<IServiceCreationLog>();
