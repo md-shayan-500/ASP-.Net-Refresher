@@ -13,19 +13,21 @@ public class ProductController : ControllerBase
 {
     private static List<Product> products = new List<Product>();
 
-    
+
     //Get: Retrieve all products in json format
     [HttpGet]
+    [Produces("application/json")]
     public ActionResult<List<Product>> GetAll(IServiceCreationLog myService)
     {
         myService.LogCreation("Get All Products");
         return products;    //default is JSON object in response
     }
-    
+
 
 
     //Get: Retrieve all products in XML using ContentHttpResult response type
     [HttpGet("xml")]
+    [Produces("application/json")]
     public ContentHttpResult GetAllProducts(IServiceCreationLog myService)
     {
         myService.LogCreation("Get All Products");
@@ -41,6 +43,7 @@ public class ProductController : ControllerBase
 
     //GET by ID: retrieve single product and using custom json option like snakecase
     [HttpGet("{id}")]
+    [Produces("application/json")]
     public ActionResult<Product> GetById(int id, IServiceCreationLog myService)
     {
         myService.LogCreation("Get Product By Id");

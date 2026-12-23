@@ -22,8 +22,8 @@ builder.Host.UseSerilog();
 
 // Add services to the container.
 builder.Services.AddOpenApi();
-builder.Services.AddControllers().AddXmlSerializerFormatters(); ;
-builder.Services.AddSwaggerGen();
+builder.Services.AddControllers().AddXmlSerializerFormatters();
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddHttpLogging((o) => { });
 
 //add json serialization policies e.g. can configure PropertyNamingPolicy that will be applied app wide
@@ -55,6 +55,25 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
+
+    //Run below once evry time api changes are made to regenerate the client
+    /*
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        _ = Task.Run(async()=>
+        {
+            try
+            {
+                await new ClientGenerator().GenerateClient();
+                Console.WriteLine("GeneratedApiClient.cs updated successfully.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Client generation failed: {ex.Message}");
+            }
+        });
+    });
+    */
 }
 
 //add middlewares here and check service IDs to verify the scope of dependency injection as below: 
@@ -107,4 +126,5 @@ app.UseExceptionHandler();
 //app.UseHttpsRedirection();
 
 app.MapControllers();
+
 app.Run();
